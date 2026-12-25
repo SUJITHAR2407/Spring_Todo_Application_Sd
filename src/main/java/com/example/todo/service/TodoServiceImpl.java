@@ -10,6 +10,11 @@ import com.example.todo.model.TodoModel;
 import com.example.todo.repository.TodoRepository;
 import com.example.todo.dto.TodoRequest;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 
 @Service
 public class TodoServiceImpl implements TodoService { //we have to write logic for things defined in
@@ -38,6 +43,10 @@ public class TodoServiceImpl implements TodoService { //we have to write logic f
     }
 
     @Override
+    @Cacheable(
+        cacheNames = "TodobyId", 
+        key = "#p0"
+    )
     public TodoModel getTodoById(Long id){
         return todoRepository.findById(id).orElseThrow(
             ()-> new ResponseStatusException(
@@ -48,6 +57,7 @@ public class TodoServiceImpl implements TodoService { //we have to write logic f
     }
 
     @Override
+    @CacheEvict( cacheNames = "updateTodobyId", key = "#p0" )
     public TodoModel updateTodo(Long id, TodoRequest request){
         TodoModel todo = getTodoById(id);
 
@@ -58,8 +68,14 @@ public class TodoServiceImpl implements TodoService { //we have to write logic f
     }
 
     @Override
+    @CacheEvict( cacheNames = "deleteTodobyId", key = "#p0" )
+
     public void deleteTodo(Long id){
         TodoModel todo = getTodoById(id);
         todoRepository.delete(todo);
+    }
+
+    public Page<TodoModel> pagination(Pageable pageable) {
+        return todoRepository.findAll(pageable);
     }
 }

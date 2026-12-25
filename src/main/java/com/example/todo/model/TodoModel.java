@@ -1,5 +1,6 @@
 package com.example.todo.model;
 
+import java.io.Serializable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +14,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "todo")
-public class TodoModel {
+public class TodoModel implements Serializable {
+    private static final long serialCode = 1l; //long - l , java always take long as int so we use l.
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
